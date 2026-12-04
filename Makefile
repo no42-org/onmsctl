@@ -214,6 +214,9 @@ endif
 # Key into the hash tables below; one of TOOL_HOSTS on a supported host.
 HOST := $(HOST_ARCH)-$(HOST_OS)
 TOOL_HOSTS := aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu
+# Per-tool override when upstream ships no build for a host. cargo-deny has no
+# x86_64-apple-darwin binary since 0.22; Intel Mac needs it on PATH.
+TOOL_HOSTS_cargo-deny := aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu
 
 # Fail on a PATH copy whose version differs from the pin instead of warning.
 # CI sets this so a runner image that starts shipping one of these tools
@@ -243,11 +246,10 @@ version_zizmor = $(1) --version 2> /dev/null | awk '{print $$2}'
 version_actionlint = $(1) --version 2> /dev/null | head -n 1 | sed 's/^v//'
 
 # renovate: datasource=github-releases depName=EmbarkStudios/cargo-deny
-CARGO_DENY_VERSION ?= 0.20.2
-sha256_cargo-deny_aarch64-apple-darwin := fe67d82a10d8597a3549364cb733a3f9cc1bfff9031b7ae46384a9f2a72090c3
-sha256_cargo-deny_x86_64-apple-darwin := 248da7f581724e470071990c088ffc55c811981715f4cbdb258621fb79f8b7a6
-sha256_cargo-deny_aarch64-unknown-linux-gnu := 995c82be0defc7a025cae49a2aa2644ce8245c9a3318fc4103907c6a285e8c7d
-sha256_cargo-deny_x86_64-unknown-linux-gnu := 9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f
+CARGO_DENY_VERSION ?= 0.22.3
+sha256_cargo-deny_aarch64-apple-darwin := be9bf38764d7b87998a27cd1897e507161bd6ac18fca12609cb292b6853ba4c9
+sha256_cargo-deny_aarch64-unknown-linux-gnu := 7058ed596d0c395c793f8b9da2a5f9c1701bcf80988bead0e3774b30fc15b68d
+sha256_cargo-deny_x86_64-unknown-linux-gnu := f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
 
 # renovate: datasource=github-releases depName=CycloneDX/cyclonedx-rust-cargo extractVersion=^cargo-cyclonedx-(?<version>.*)$
 CARGO_CYCLONEDX_VERSION ?= 0.5.10
@@ -344,7 +346,7 @@ tool-pin-hashes:  ## Print committed-hash lines for TOOL=<name> [VERSION=<ver>] 
 	@test -n "$(pin_$(TOOL))" || { echo "tool-pin-hashes: unknown TOOL '$(TOOL)'. Known: cargo-deny cargo-cyclonedx actionlint zizmor" >&2; exit 1; }
 	@case '$(VERSION)' in v*) echo "tool-pin-hashes: VERSION without the leading v (got '$(VERSION)')" >&2; exit 1;; esac
 	@set -e; tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
-	$(foreach h,$(TOOL_HOSTS),\
+	$(foreach h,$(or $(TOOL_HOSTS_$(TOOL)),$(TOOL_HOSTS)),\
 	  $(CURL) -o "$$tmp/a" '$(call url_$(TOOL),$(VERSION),$(firstword $(subst -, ,$(h))),$(patsubst $(firstword $(subst -, ,$(h)))-%,%,$(h)))'; \
 	  printf 'sha256_$(TOOL)_$(h) := %s\n' "$$(shasum -a 256 "$$tmp/a" | cut -c1-64)" >> "$$tmp/out"; ) \
 	cat "$$tmp/out"
