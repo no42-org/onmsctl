@@ -265,10 +265,10 @@ sha256_actionlint_x86_64-unknown-linux-gnu := 8aca8db96f1b94770f1b0d72b6dddcb1eb
 
 # renovate: datasource=github-releases depName=zizmorcore/zizmor extractVersion=^v(?<version>.*)$
 ZIZMOR_VERSION ?= 1.33.1
-sha256_zizmor_aarch64-apple-darwin := 6efed18c4539a663fd3c851a2be9533fd8456c4e646d9416206da059154a0d3c
-sha256_zizmor_x86_64-apple-darwin := 6983143c719ada6845a69cc4dd2bacc215f971662fecd8bbd2678388e5ce5969
-sha256_zizmor_aarch64-unknown-linux-gnu := cb152b207f815116d7fa1c1ee4614f61578803351395052908095e79adfd9fd0
-sha256_zizmor_x86_64-unknown-linux-gnu := bb110cc765eca9cd7efb2e284a956be5974c60027b0970f16397d86208a9957b
+sha256_zizmor_aarch64-apple-darwin := 68516d45723aac36e9c87c47d56e8418009fcb919c6ceb44514d85b9d0c1c011
+sha256_zizmor_x86_64-apple-darwin := 8b609d38243c6dd6ddd29bf93d02d886eb507383fe4735b1cde73e66e4de4f29
+sha256_zizmor_aarch64-unknown-linux-gnu := aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35
+sha256_zizmor_x86_64-unknown-linux-gnu := 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
 
 # PATH first, .bin/ second. Gate recipes call these instead of `cargo <tool>`
 # so the resolved binary is the one that runs.
