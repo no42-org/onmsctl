@@ -244,6 +244,9 @@ targets — never `latest`, never a `vX.Y.Z` tag:
   latest commit each build. Marked prerelease, so it never shows as
   "Latest release".
 
+The publish step tries up to three times when a GitHub API call fails.
+If a run still fails, re-roll the preview from `main` with `gh workflow run preview.yml --ref main`.
+
 Both are explicitly unstable — rebuilt every merge, no stability
 guarantee. They exist to test a fix ahead of a real release. Pull and
 verify them exactly like a release, substituting the `preview` /
