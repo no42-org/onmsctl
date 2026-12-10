@@ -106,17 +106,17 @@ onmsctl version
 Expected output:
 
 ```text
-onmsctl 0.6.3
+onmsctl 0.6.4
 capabilities:
-  - eventconf 0.6.3
-  - provisioning 0.6.3
-  - iam 0.6.3
-  - snmp 0.6.3
-  - maintenance 0.6.3
-  - datacollection 0.6.3
-  - business-service 0.6.3
-  - thresholding 0.6.3
-  - graph 0.6.3
+  - eventconf 0.6.4
+  - provisioning 0.6.4
+  - iam 0.6.4
+  - snmp 0.6.4
+  - maintenance 0.6.4
+  - datacollection 0.6.4
+  - business-service 0.6.4
+  - thresholding 0.6.4
+  - graph 0.6.4
 ```
 
 ## Run the container image
@@ -124,8 +124,8 @@ capabilities:
 A multi-arch (`linux/amd64`, `linux/arm64`) distroless image is published to GHCR for every `v*.*.*` tag at **`ghcr.io/no42-org/onmsctl`**.
 It is a single static binary on `gcr.io/distroless/static` with no shell and no package manager.
 It runs as the non-root user `65532`.
-Each release publishes the exact version (`0.6.3`), the rolling `MAJOR.MINOR` tag (`0.6`), and `latest` (the newest non-prerelease).
-Image tags carry no leading `v`: the `v0.6.3` git tag publishes as `0.6.3`.
+Each release publishes the exact version (`0.6.4`), the rolling `MAJOR.MINOR` tag (`0.6`), and `latest` (the newest non-prerelease).
+Image tags carry no leading `v`: the `v0.6.4` git tag publishes as `0.6.4`.
 
 ```sh
 docker run --rm ghcr.io/no42-org/onmsctl:latest version
