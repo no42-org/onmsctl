@@ -1,0 +1,40 @@
+# The Horizon that `make integration` tests against. `make integration-up`
+# starts it and passes HORIZON_VERSION from the Makefile.
+#
+# Throwaway instance on stock credentials. Never expose it beyond localhost.
+services:
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  horizon:
+    image: opennms/horizon:${HORIZON_VERSION:?set by the Makefile}
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      TZ: UTC
+      POSTGRES_HOST: database
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      OPENNMS_DBNAME: opennms
+      OPENNMS_DBUSER: opennms
+      OPENNMS_DBPASS: opennms
+    command: ["-s"]
+    ports:
+      - "127.0.0.1:8980:8980"
+    healthcheck:
+      # Healthy once REST answers and no daemon is still starting. The REST
+      # API answers earlier, while Trapd and others are in `start_pending`.
+      test:
+        - CMD-SHELL
+        - info=$$(curl -sf -u admin:admin http://localhost:8980/opennms/rest/info) && ! echo "$$info" | grep -q ':"start'
+      interval: 5s
+      timeout: 5s
+      retries: 120

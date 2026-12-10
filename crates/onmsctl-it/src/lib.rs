@@ -14,8 +14,8 @@
 //! Semantics:
 //!
 //! - Any of the three env vars unset (or empty) → test prints a `SKIP:`
-//!   line and returns. CI without secrets behaves the same as a developer
-//!   who forgot to `export` the credentials.
+//!   line and returns. `make integration` always sets them, so this only
+//!   happens when cargo runs the tests directly.
 //! - Env vars set but malformed (bad URL, etc.) → test panics. Loud
 //!   failure forces investigation rather than silently masking the issue.
 //!

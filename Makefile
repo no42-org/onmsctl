@@ -1,4 +1,4 @@
-.PHONY: help build test verify fmt clippy deny fuzz-check fuzz lint-actions licenses licenses-check install-tools install-cargo-deny install-cargo-about install-cargo-cyclonedx install-cargo-fuzz install-actionlint install-zizmor tool-pin-hashes release-build sbom integration schema docker docs docs-serve docs-urls clean
+.PHONY: help build test verify fmt clippy deny fuzz-check fuzz lint-actions licenses licenses-check install-tools install-cargo-deny install-cargo-about install-cargo-cyclonedx install-cargo-fuzz install-actionlint install-zizmor tool-pin-hashes release-build sbom integration integration-up integration-down schema docker docs docs-serve docs-urls clean
 
 # Self-documenting: annotate each user-facing target with `## description`
 # and it shows up in `make help`. Sorted in declaration order.
@@ -372,16 +372,33 @@ sbom: install-cargo-cyclonedx  ## Generate per-crate CycloneDX SBOMs under sbom/
 	$(CARGO_CYCLONEDX) cyclonedx --format json --spec-version 1.5
 	@find . -maxdepth 3 -name '*.cdx.json' -not -path './sbom/*' -exec mv {} sbom/ \;
 
-# Live-instance integration tests. Reads ONMSCTL_TEST_URL / _USER /
-# _PASSWORD; tests that don't see all three print "SKIP:" and return.
-# Tests are #[ignore]d so `make test` is unaffected — only this target
-# (and the matching CI job) exercises them.
+# Live-instance integration tests against the Horizon in
+# crates/onmsctl-it/compose.yml. `make integration-up` starts it and returns
+# once every daemon runs; `make integration` then needs no settings. To test
+# another server, set ONMSCTL_TEST_URL / _USER / _PASSWORD.
+#
+# The defaults are exported, so a missing server fails the tests with a
+# connection error. The harness only skips when cargo runs it without them.
+# Tests are #[ignore]d so `make test` is unaffected.
 #
 # --test-threads=1 forces serial execution. Each test does a broad
 # `onmsctl-it-*` cleanup before and after its own work; parallel tests
 # would clobber each other's in-flight resources.
-integration:  ## Run live-Horizon integration tests (needs ONMSCTL_TEST_URL/USER/PASSWORD)
+# renovate: datasource=docker depName=opennms/horizon
+HORIZON_VERSION ?= 37.0.0
+INTEGRATION_COMPOSE := HORIZON_VERSION=$(HORIZON_VERSION) docker compose -f crates/onmsctl-it/compose.yml
+
+integration: export ONMSCTL_TEST_URL ?= http://localhost:8980/opennms
+integration: export ONMSCTL_TEST_USER ?= admin
+integration: export ONMSCTL_TEST_PASSWORD ?= admin
+integration:  ## Run live-Horizon integration tests (default server: make integration-up)
 	cargo test -p onmsctl-it -- --include-ignored --nocapture --test-threads=1
+
+integration-up:  ## Start the Horizon test server and wait until every daemon runs
+	$(INTEGRATION_COMPOSE) up -d --wait || { $(INTEGRATION_COMPOSE) logs --tail=200; exit 1; }
+
+integration-down:  ## Stop the Horizon test server and delete its data
+	$(INTEGRATION_COMPOSE) down -v
 
 # Regenerate the committed JSON Schemas from each capability's Rust
 # types. Atomic writes per file so a generator crash doesn't corrupt

@@ -4,7 +4,7 @@ A step-by-step runbook for verifying a local `onmsctl` build by hand. It
 complements the automated suites:
 
 - `make test` — unit/wiremock tests, no server.
-- `make integration` — the `#[ignore]`d live-Horizon tests (needs `ONMSCTL_TEST_*`).
+- `make integration` — the `#[ignore]`d live-Horizon tests (start the test server with `make integration-up`, or set `ONMSCTL_TEST_*`).
 
 This runbook is for **interactive, eyes-on** verification of the CLI surface —
 especially the declarative `onmsctl apply -f` path and the kept imperative verbs.
