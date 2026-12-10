@@ -8,10 +8,9 @@ covers the small set of decisions and human-driven steps.
 
 Each `v*.*.*` tag produces, via CI:
 
-- **Binaries** for four targets, each as a single static executable:
+- **Binaries** for three targets, each as a single static executable:
   - `onmsctl-vX.Y.Z-x86_64-unknown-linux-gnu`
   - `onmsctl-vX.Y.Z-aarch64-unknown-linux-gnu`
-  - `onmsctl-vX.Y.Z-x86_64-apple-darwin`
   - `onmsctl-vX.Y.Z-aarch64-apple-darwin`
 - **SHA256 checksums** per binary (`*.sha256`) plus an aggregate
   `SHA256SUMS` covering binaries, SBOM and SBOM report.
@@ -33,8 +32,8 @@ Each `v*.*.*` tag produces, via CI:
   Publishing is a deliberate human step — see *Publishing the draft*
   below.
 
-Windows is not in the matrix yet; Windows operators build from source
-per `docs/getting-started/install.md`.
+Windows and Intel Macs (`x86_64-apple-darwin`) are not in the matrix.
+On those, operators build from source per `docs/getting-started/install.md`.
 
 ## Versioning
 
@@ -125,7 +124,7 @@ The `.github/workflows/release.yml` workflow runs these jobs in order:
 2. **`gate`** — calls the shared `.github/workflows/gates.yml`, the
    same `make verify` (fmt + clippy + build + test + deny) matrix that
    pull requests must pass. Nothing below it publishes if this is red.
-3. **`build`** (matrix × 4 targets) — `make release-build
+3. **`build`** (matrix × 3 targets) — `make release-build
    TARGET=<triple>` for each target, stages the binary + SHA256
    under `dist/`.
 4. **`sbom`** — `make sbom` runs `cargo cyclonedx` and emits CycloneDX
@@ -158,7 +157,7 @@ until you say so. Review, then publish:
 ```sh
 VERSION=vX.Y.Z
 
-# Confirm every expected asset is attached (4 binaries + 4 .sha256,
+# Confirm every expected asset is attached (3 binaries + 3 .sha256,
 # SHA256SUMS, the SBOM, the SBOM HTML report, and a .sig/.pem for
 # each signed file).
 gh release view "${VERSION}" --json assets --jq '.assets[].name' | sort
@@ -182,7 +181,7 @@ checkout rather than from artifacts a previous run left behind.
 
 ```sh
 VERSION=vX.Y.Z
-TARGET=x86_64-apple-darwin  # or another row from the install page matrix
+TARGET=aarch64-apple-darwin  # or another row from the install page matrix
 
 curl -fL -O https://github.com/no42-org/onmsctl/releases/download/${VERSION}/onmsctl-${VERSION}-${TARGET}
 curl -fL -O https://github.com/no42-org/onmsctl/releases/download/${VERSION}/onmsctl-${VERSION}-${TARGET}.sha256
@@ -240,7 +239,7 @@ targets — never `latest`, never a `vX.Y.Z` tag:
 - **`ghcr.io/no42-org/onmsctl:rc`** — a single mutable multi-arch image
   tag, overwritten each build. Signed and provenance-attested like a
   release image.
-- **the `preview` GitHub prerelease** — the four signed target binaries
+- **the `preview` GitHub prerelease** — the three signed target binaries
   under constant filenames (`onmsctl-preview-<target>`), rolled to the
   latest commit each build. Marked prerelease, so it never shows as
   "Latest release".

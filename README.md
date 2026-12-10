@@ -24,7 +24,7 @@ Reads, explicit deletes, and `convert` stay imperative.
 # needs only curl). Set VERSION=vX.Y.Z by hand instead if you prefer to pin.
 VERSION=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' \
   https://github.com/no42-org/onmsctl/releases/latest)")
-TARGET=x86_64-apple-darwin   # see https://onmsctl.no42.org/getting-started/install for other targets
+TARGET=aarch64-apple-darwin   # see https://onmsctl.no42.org/getting-started/install for other targets
 
 curl -fL -O https://github.com/no42-org/onmsctl/releases/download/${VERSION}/onmsctl-${VERSION}-${TARGET}
 curl -fL -O https://github.com/no42-org/onmsctl/releases/download/${VERSION}/onmsctl-${VERSION}-${TARGET}.sha256

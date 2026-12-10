@@ -22,11 +22,10 @@ An aggregate `SHA256SUMS` covers all binaries.
 |---|---|
 | Linux x86_64 | `x86_64-unknown-linux-gnu` |
 | Linux aarch64 | `aarch64-unknown-linux-gnu` |
-| macOS x86_64 (Intel) | `x86_64-apple-darwin` |
 | macOS aarch64 (Apple Silicon) | `aarch64-apple-darwin` |
 
-Windows is not yet in the release matrix.
-Windows users build from source.
+Windows and Intel Macs are not in the release matrix.
+On those, build from source.
 
 ### Download and verify the checksum
 
@@ -38,7 +37,7 @@ The block downloads the binary, its checksum, its signature and its certificate:
 # needs only curl). Set VERSION=vX.Y.Z by hand instead if you prefer to pin.
 VERSION=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' \
   https://github.com/no42-org/onmsctl/releases/latest)")
-TARGET=x86_64-apple-darwin   # or one of the rows above
+TARGET=aarch64-apple-darwin   # or one of the rows above
 
 curl -fL -O https://github.com/no42-org/onmsctl/releases/download/${VERSION}/onmsctl-${VERSION}-${TARGET}
 curl -fL -O https://github.com/no42-org/onmsctl/releases/download/${VERSION}/onmsctl-${VERSION}-${TARGET}.sha256
