@@ -19,6 +19,9 @@ name: preview
 on:
   push:
     branches: [main]
+  # Re-roll the preview by hand when a run failed on a GitHub outage, since a
+  # finished run cannot always be re-run. Only `main` publishes, see `gate`.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,7 +39,8 @@ jobs:
   gate:
     # Fork pushes cannot publish (no GHCR / release rights), so the whole
     # workflow is upstream-only; this guard cascades to every job below.
-    if: github.repository == 'no42-org/onmsctl'
+    # A manual run from another branch must not overwrite the preview.
+    if: github.repository == 'no42-org/onmsctl' && github.ref == 'refs/heads/main'
     # The same fmt/clippy/build/test/deny + actions-lint gate PRs pass.
     uses: ./.github/workflows/gates.yml
 
@@ -273,16 +277,30 @@ jobs:
           # download URLs mid-roll is acceptable for an explicitly-unstable
           # preview. The `preview` tag is not `v*.*.*`, so this never
           # triggers release.yml or docker.yml.
-          gh release delete preview --repo "$REPO" --cleanup-tag --yes || true
+          #
+          # The GitHub API answers an occasional 500. Each attempt starts
+          # from whatever state the last one left, so a retry is safe even
+          # when a failed call took effect on the server.
           notes="Rolling preview built from \`main\` at commit ${SHA}.
 
           **Unstable** — rebuilt on every merge to main. Not a release; do
           not depend on it. Use a \`vX.Y.Z\` release for anything real."
-          gh release create preview \
-            --repo "$REPO" \
-            --target "$SHA" \
-            --title "Preview (rolling build of main)" \
-            --notes "$notes" \
-            --prerelease \
-            --latest=false
-          gh release upload preview --repo "$REPO" --clobber release/*
+          roll() {
+            if gh release view preview --repo "$REPO" > /dev/null 2>&1; then
+              gh release delete preview --repo "$REPO" --cleanup-tag --yes || return 1
+            fi
+            gh release create preview \
+              --repo "$REPO" \
+              --target "$SHA" \
+              --title "Preview (rolling build of main)" \
+              --notes "$notes" \
+              --prerelease \
+              --latest=false || return 1
+            gh release upload preview --repo "$REPO" --clobber release/*
+          }
+          for attempt in 1 2 3; do
+            roll && exit 0
+            echo "::warning::rolling the preview failed (attempt ${attempt} of 3)"
+            sleep $((attempt * 30))
+          done
+          exit 1
