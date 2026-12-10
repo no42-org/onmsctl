@@ -1,15 +1,12 @@
-# Live-instance integration tests. Runs only on the upstream repo's
-# `main` branch (not on PRs, not on forks) so the lab credentials in
-# repository secrets never traverse PR-from-fork context.
-#
-# Tests are no-ops when the secrets are unset (the harness prints
-# `SKIP:` and returns), so this workflow is safe to land before the
-# secrets are configured.
+# Live-instance integration tests. The job starts its own Horizon from
+# crates/onmsctl-it/compose.yml, so it needs no secrets and is safe on
+# pull requests, including those from forks.
 name: integration
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -21,13 +18,8 @@ concurrency:
 
 jobs:
   integration:
-    if: github.repository == 'no42-org/onmsctl'
     runs-on: ubuntu-24.04 # was ubuntu-latest
     timeout-minutes: 30
-    env:
-      ONMSCTL_TEST_URL: ${{ secrets.ONMSCTL_TEST_URL }}
-      ONMSCTL_TEST_USER: ${{ secrets.ONMSCTL_TEST_USER }}
-      ONMSCTL_TEST_PASSWORD: ${{ secrets.ONMSCTL_TEST_PASSWORD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +31,9 @@ jobs:
       - uses: Swatinem/rust-cache@23869a5bd66c73db3c0ac40331f3206eb23791dc # v2.9.1
         with:
           key: integration
+
+      - name: Start the Horizon test server
+        run: make integration-up
 
       - name: Run integration tests
         run: make integration
