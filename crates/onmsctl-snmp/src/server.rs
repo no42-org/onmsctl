@@ -252,7 +252,7 @@ pub struct SnmpAgentConfig {
 /// field-level validation annotations — it validates imperatively), so this is
 /// permissive on deserialize and omits `None` on serialize.
 ///
-/// NOTE: derived from the `TrapdConfigDto` source (NMS-19128), not yet a
+/// NOTE: derived from the `TrapdConfigDto` source, not yet a
 /// captured live exchange — confirm field casing against a real Horizon.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", default)]

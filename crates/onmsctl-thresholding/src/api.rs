@@ -23,7 +23,7 @@ const THRESHD: &str = "api/v2/threshd";
 /// The version-gate message for a server without the threshold API.
 pub const THRESHOLDING_UNSUPPORTED: &str = "this OpenNMS server does not expose the threshold \
      REST API (/api/v2/thresholding, /api/v2/threshd); ThresholdGroup and ThreshdPackage \
-     require Horizon 37.0.0 or later (NMS-19837)";
+     require Horizon 37.0.0 or later";
 
 /// Characters percent-encoded in a path segment (same set as `onmsctl-eventconf`).
 const PATH_SEGMENT: &AsciiSet = &CONTROLS

@@ -213,7 +213,7 @@ impl Harness {
         Ok(n)
     }
 
-    /// True when the server has the NMS-19837 threshold API. Threshold tests
+    /// True when the server has the threshold API (Horizon 37.0.0 or later). Threshold tests
     /// skip themselves otherwise, so `make integration` still passes against
     /// older servers.
     pub async fn thresholds_supported(&self) -> bool {

@@ -87,8 +87,8 @@ impl SnmpCmd {
 
 /// Build the exported `kind: SnmpConfig` document from the live server: the
 /// snmp-config (agent) tiers always, plus the trap-daemon block **when the
-/// server exposes it**. A `404` on the Trapd endpoint (an older Horizon without
-/// NMS-19128, or a supported server with no trap config yet) leaves `spec.trapd`
+/// server exposes it**. A `404` on the Trapd endpoint (a Horizon older than
+/// 37.0.0, or a supported server with no trap config yet) leaves `spec.trapd`
 /// absent so the export still succeeds and round-trips; other errors (auth, 5xx)
 /// propagate. Secrets are emitted as reference placeholders by the converters.
 async fn export_doc(client: &OnmsClient) -> Result<SnmpConfigLocal> {
@@ -387,7 +387,7 @@ mod tests {
 
     #[tokio::test]
     async fn export_omits_trapd_when_endpoint_absent() {
-        // An older Horizon (no NMS-19128) 404s on the trapd endpoint; export
+        // A Horizon older than 37.0.0 404s on the trapd endpoint; export
         // must still succeed with spec.trapd absent.
         let server = MockServer::start().await;
         Mock::given(method("GET"))

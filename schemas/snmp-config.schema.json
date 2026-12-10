@@ -691,7 +691,7 @@
           }
         },
         "trapd": {
-          "description": "SNMP **trap daemon** (Trapd) configuration. Optional and additive: when\nabsent, `apply`/`export` touch only `/api/v2/snmp-config` and never reach\nthe Trapd endpoint (so older Horizon is unaffected). When present, the\nsame document also reconciles `/api/v2/trapd/config`.\n\nREQUIRES Horizon 37.0.0 or later for the Trapd REST service\n(NMS-19128); against older servers a present `trapd` block\nfails the trap-daemon reconcile with a clear version message while the\nsnmp-config half is unaffected.",
+          "description": "SNMP **trap daemon** (Trapd) configuration. Optional and additive: when\nabsent, `apply`/`export` touch only `/api/v2/snmp-config` and never reach\nthe Trapd endpoint (so older Horizon is unaffected). When present, the\nsame document also reconciles `/api/v2/trapd/config`.\n\nREQUIRES Horizon 37.0.0 or later for the Trapd REST service;\nagainst older servers a present `trapd` block\nfails the trap-daemon reconcile with a clear version message while the\nsnmp-config half is unaffected.",
           "anyOf": [
             {
               "$ref": "#/$defs/Trapd"

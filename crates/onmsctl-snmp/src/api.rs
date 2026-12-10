@@ -102,15 +102,15 @@ impl<'a> SnmpConfigApi<'a> {
     }
 }
 
-/// REST base for the v2 trap-daemon (Trapd) singleton config. Introduced by
-/// NMS-19128 in Horizon 37.0.0; absent on older servers.
+/// REST base for the v2 trap-daemon (Trapd) singleton config. Introduced in
+/// Horizon 37.0.0; absent on older servers.
 const TRAPD_BASE: &str = "api/v2/trapd/config";
 
 /// A clear message when the server has no Trapd REST surface (it predates
-/// NMS-19128). Surfaced for a `404`/`405` on the write path so an operator on an
+/// Horizon 37.0.0). Surfaced for a `404`/`405` on the write path so an operator on an
 /// older Horizon gets a version hint, not a bare not-found.
 const TRAPD_UNSUPPORTED: &str = "this OpenNMS server does not expose the Trapd config REST API \
-     (requires Horizon 37.0.0 or later, NMS-19128); remove `spec.trapd` \
+     (requires Horizon 37.0.0 or later); remove `spec.trapd` \
      or upgrade the server";
 
 /// Typed view over the trap-daemon config endpoint. Borrows the shared client.
@@ -143,7 +143,7 @@ impl<'a> TrapdConfigApi<'a> {
 
     /// `PUT /api/v2/trapd/config` — replace the trap-daemon config from JSON.
     /// The body is discarded (success is any 2xx). A `404`/`405` here means the
-    /// route is absent (the server predates NMS-19128) and is rewritten to a
+    /// route is absent (the server predates Horizon 37.0.0) and is rewritten to a
     /// clear version error; any other non-2xx keeps the server's (plain-text)
     /// body verbatim via [`onmsctl_core::Error::HttpStatus`].
     pub async fn update_config(&self, cfg: &TrapdConfig) -> Result<()> {
@@ -251,7 +251,7 @@ mod tests {
             .await
             .unwrap_err();
         match err {
-            Error::Config(m) => assert!(m.contains("NMS-19128"), "version hint: {m}"),
+            Error::Config(m) => assert!(m.contains("Horizon 37.0.0"), "version hint: {m}"),
             other => panic!("expected a version Config error, got {other:?}"),
         }
     }
