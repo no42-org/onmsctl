@@ -253,10 +253,10 @@ sha256_cargo-deny_x86_64-unknown-linux-gnu := f035cdae94653ba549241b4ef9e442b356
 
 # renovate: datasource=github-releases depName=CycloneDX/cyclonedx-rust-cargo extractVersion=^cargo-cyclonedx-(?<version>.*)$
 CARGO_CYCLONEDX_VERSION ?= 0.5.10
-sha256_cargo-cyclonedx_aarch64-apple-darwin := 4c53dfa21e70b65bf7f8d2592aadde3bcb02c1a40b6ec63b877e5ca65a29e180
-sha256_cargo-cyclonedx_x86_64-apple-darwin := 59d2a583fa632f8759456c1b531340331255b277386d23c598a3dbbc916fde63
-sha256_cargo-cyclonedx_aarch64-unknown-linux-gnu := 7bf131ca5389b07a4f10c182bcf8a5ad339d64408b6f0d8f6834a0bd6120a06a
-sha256_cargo-cyclonedx_x86_64-unknown-linux-gnu := fb8dbee9f182173e062a64a387b21a0badc6fab8b2abf9294973f012972bf6d8
+sha256_cargo-cyclonedx_aarch64-apple-darwin := 4c39e13494d51c9d7f63e2923e7afdb5648a7a806a9ed7684dbe3786d2e2d1da
+sha256_cargo-cyclonedx_x86_64-apple-darwin := 5f14c5123796e278a7a655686162ef7158421836658540270bddfc481e51641c
+sha256_cargo-cyclonedx_aarch64-unknown-linux-gnu := 6931b234914fa9be8686f46bd1ce71358b4be6d4cd3ce6b7082bec2313e59a8e
+sha256_cargo-cyclonedx_x86_64-unknown-linux-gnu := 2e4ef64a53c0a38d4b7d805c593b5f47ecd29821e98d81e484d03abaa0edb95f
 
 # renovate: datasource=github-releases depName=rhysd/actionlint extractVersion=^v(?<version>.*)$
 ACTIONLINT_VERSION ?= 1.7.12
