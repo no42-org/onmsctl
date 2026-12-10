@@ -73,7 +73,7 @@ body:
     attributes:
       label: OpenNMS version
       description: Horizon or Meridian version this was run against.
-      placeholder: "Horizon 35.0.5"
+      placeholder: "Horizon 37.0.0"
     validations:
       required: true
 

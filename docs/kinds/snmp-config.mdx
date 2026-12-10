@@ -9,7 +9,7 @@ import example from '!!raw-loader!../../examples/snmp-config.yaml';
 Declare Horizon's whole SNMP configuration in one document: `defaults`, `profiles` and `definitions` from `snmp-config.xml`, plus the optional trap daemon.
 Targets `/api/v2/snmp-config`, and `/api/v2/trapd/config` when `spec.trapd` is present.
 The snmp-config half works on any supported Horizon.
-The `spec.trapd` block needs a Horizon build with the Trapd REST API (NMS-19128, the `37.x`/`develop` line).
+The `spec.trapd` block needs Horizon 37.0.0 or later for the Trapd REST API (NMS-19128).
 
 ## YAML
 

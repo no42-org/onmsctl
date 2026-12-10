@@ -4,7 +4,7 @@
 # kind: DataCollectionSource. It declares one SNMP data-collection group
 # ("source"), managed declaratively via `onmsctl apply -f`. Targets the v2
 # /api/v2/datacollectionconf surface (the DB-backed data-collection subsystem;
-# absent from released Horizon <= 37.0.0, so apply preflights the endpoint).
+# it needs Horizon 37.0.0 or later, so apply preflights the endpoint).
 #
 # onmsctl owns ONLY the sources you write documents for. The stock vendor
 # library is left untouched. A re-apply that changes the group tree replaces the

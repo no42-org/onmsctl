@@ -58,8 +58,8 @@ spec:
   # /api/v2/trapd/config in the SAME apply. It is additive. Omit this block and
   # apply/export never touch the Trapd endpoint (so older Horizon is unaffected).
   #
-  # REQUIRES a Horizon build with the Trapd REST API (NMS-19128; the 37.x /
-  # develop line). Against an older server a present `trapd` block fails the
+  # REQUIRES Horizon 37.0.0 or later for the Trapd REST API (NMS-19128).
+  # Against an older server a present `trapd` block fails the
   # trap-daemon half with a clear version message while the snmp-config half
   # still applies. `snmpTrapPort` and `newSuspectOnTrap` are required.
   trapd:

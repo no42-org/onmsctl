@@ -15,9 +15,9 @@
 //!
 //! Per-source, additive-prune reconcile: a source is replaced as a whole unit
 //! (multipart XML upload), its `profiles` associations are ensured (idempotent),
-//! and the optional `profileSpec` is created/updated. The DB-backed endpoint is
-//! `develop`-only (absent from released Horizon ≤ 37.0.0), so apply preflights
-//! the endpoint and fails the whole apply early when it is unavailable.
+//! and the optional `profileSpec` is created/updated. The DB-backed endpoint
+//! needs Horizon 37.0.0 or later, so apply preflights the endpoint and fails
+//! the whole apply early when it is unavailable.
 //!
 //! NOTE: the local model ([`model`]) and read-side wire DTOs ([`server`]) are
 //! implemented and verified against a live `37.0.0-SNAPSHOT` capture (OpenSpec

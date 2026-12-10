@@ -38,6 +38,6 @@ body:
     id: server-version
     attributes:
       label: OpenNMS version
-      placeholder: "Horizon 35.0.5"
+      placeholder: "Horizon 37.0.0"
     validations:
       required: false

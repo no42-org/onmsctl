@@ -103,14 +103,14 @@ impl<'a> SnmpConfigApi<'a> {
 }
 
 /// REST base for the v2 trap-daemon (Trapd) singleton config. Introduced by
-/// NMS-19128 (the Horizon `37.x`/`develop` line); absent on older servers.
+/// NMS-19128 in Horizon 37.0.0; absent on older servers.
 const TRAPD_BASE: &str = "api/v2/trapd/config";
 
 /// A clear message when the server has no Trapd REST surface (it predates
 /// NMS-19128). Surfaced for a `404`/`405` on the write path so an operator on an
 /// older Horizon gets a version hint, not a bare not-found.
 const TRAPD_UNSUPPORTED: &str = "this OpenNMS server does not expose the Trapd config REST API \
-     (requires the NMS-19128 build, Horizon 37.x/develop); remove `spec.trapd` \
+     (requires Horizon 37.0.0 or later, NMS-19128); remove `spec.trapd` \
      or upgrade the server";
 
 /// Typed view over the trap-daemon config endpoint. Borrows the shared client.

@@ -8,7 +8,7 @@ import example from '!!raw-loader!../../examples/datacollection-source.yaml';
 
 Declare one SNMP data-collection source per document: the MIB objects, resource types and system definitions of one `datacollection-group`, and the collection profiles that include it.
 Targets `/api/v2/datacollectionconf`.
-Requires a Horizon build with the DB-backed data-collection subsystem, which released Horizon 37.0.0 and older lack.
+Requires Horizon 37.0.0 or later, which has the DB-backed data-collection subsystem.
 See the [compatibility table](../reference/compatibility.md).
 
 onmsctl manages only the sources you write documents for.
