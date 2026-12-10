@@ -2,7 +2,7 @@
 # unstable and never touching `latest` or any `vX.Y.Z` tag:
 #
 #   - a single mutable `rc` container image, overwritten each build (§5)
-#   - a rolling `preview` GitHub prerelease carrying the four signed
+#   - a rolling `preview` GitHub prerelease carrying the three signed
 #     target binaries, refreshed each build (§3)
 #
 # Both are gated on the same gates.yml that pull requests must pass, and
@@ -141,10 +141,6 @@ jobs:
             runner: ubuntu-24.04
             cross_apt: gcc-aarch64-linux-gnu
             cross_linker: aarch64-linux-gnu-gcc
-          - target: x86_64-apple-darwin
-            runner: macos-26
-            cross_apt: ''
-            cross_linker: ''
           - target: aarch64-apple-darwin
             runner: macos-26
             cross_apt: ''
