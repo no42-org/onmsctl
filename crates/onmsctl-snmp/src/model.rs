@@ -73,8 +73,8 @@ pub struct Spec {
     /// the Trapd endpoint (so older Horizon is unaffected). When present, the
     /// same document also reconciles `/api/v2/trapd/config`.
     ///
-    /// REQUIRES a Horizon build with the Trapd REST service (NMS-19128, the
-    /// `37.x`/`develop` line); against older servers a present `trapd` block
+    /// REQUIRES Horizon 37.0.0 or later for the Trapd REST service
+    /// (NMS-19128); against older servers a present `trapd` block
     /// fails the trap-daemon reconcile with a clear version message while the
     /// snmp-config half is unaffected.
     #[serde(default, skip_serializing_if = "Option::is_none")]

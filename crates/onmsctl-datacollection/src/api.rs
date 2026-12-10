@@ -10,8 +10,8 @@
 //! `<datacollection-group>` XML, which the server upserts AND prunes — OpenSpec
 //! DC4) read back via the JSON **download**. Profiles (`/profiles`) carry the
 //! RRD tuning and expose their `sourceNames`, so associations are a true
-//! reconcile (attach + detach). The endpoint is absent on released Horizon
-//! (≤ 37.0.0), so [`Self::preflight`] gates the whole apply.
+//! reconcile (attach + detach). The endpoint is absent on Horizon older than
+//! 37.0.0, so [`Self::preflight`] gates the whole apply.
 
 use onmsctl_core::client::MultipartPart;
 use onmsctl_core::{Error, OnmsClient, Result};
@@ -98,8 +98,8 @@ impl<'a> DataCollectionApi<'a> {
             if is_endpoint_absent(&e) {
                 Error::Config(
                     "the data-collection REST endpoint (/api/v2/datacollectionconf) is not \
-                     available on this server — it requires a Horizon build with the DB-backed \
-                     data-collection subsystem (absent from released Horizon ≤ 37.0.0)"
+                     available on this server — it requires the DB-backed data-collection \
+                     subsystem of Horizon 37.0.0 or later"
                         .into(),
                 )
             } else {
