@@ -135,7 +135,10 @@ pub struct UploadResult {
 #[serde(rename_all = "camelCase")]
 pub struct UploadFileResult {
     pub file: String,
-    pub event_count: i32,
+    /// Events stored from this part. `None` for a part that holds no events:
+    /// the server answers a source-order part without a count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event_count: Option<i32>,
     #[serde(default)]
     pub vendor: Option<String>,
 }
@@ -714,9 +717,34 @@ mod tests {
         let parts = vec![MultipartPart::xml("foo.events.xml", b"<events/>".to_vec())];
         let r = api.upload(&parts).await.unwrap();
         assert_eq!(r.success.len(), 1);
-        assert_eq!(r.success[0].event_count, 17);
+        assert_eq!(r.success[0].event_count, Some(17));
         assert_eq!(r.errors.len(), 1);
         assert_eq!(r.errors[0].file, "bad");
+    }
+
+    /// Horizon 37.0.0 answers the source-order part with a `message` and no
+    /// `eventCount`.
+    #[tokio::test]
+    async fn upload_source_order_accepts_reply_without_event_count() {
+        let (mock, client) = mock_with_client().await;
+        Mock::given(method("POST"))
+            .and(path("/api/v2/eventconf/upload"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "errors": [],
+                "success": [{
+                    "file": "eventconf.xml (source order)",
+                    "message": "Source order applied (2 entries)"
+                }]
+            })))
+            .mount(&mock)
+            .await;
+        let api = EventConfApi::new(&client);
+        let r = api
+            .upload_source_order(&["a".into(), "b".into()])
+            .await
+            .unwrap();
+        assert_eq!(r.success[0].event_count, None);
+        assert!(r.errors.is_empty());
     }
 
     fn source_json(id: i64, name: &str, file_order: i32) -> serde_json::Value {
