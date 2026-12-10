@@ -8,7 +8,7 @@ import example from '!!raw-loader!../../examples/threshold-group.yaml';
 
 Declare one threshold group per document: its basic thresholds and its expression thresholds.
 Targets `/api/v2/thresholding`.
-Requires Horizon 37.0.0 (NMS-19837).
+Requires Horizon 37.0.0.
 Older servers fail with a version error.
 
 A group does nothing on its own.
@@ -96,7 +96,7 @@ onmsctl threshold group delete acme-cpu
 
 | Message | Probable cause | Recovery |
 |---|---|---|
-| `does not expose the threshold REST API` | The server predates NMS-19837. | Upgrade to Horizon 37.0.0 or later. |
+| `does not expose the threshold REST API` | The server predates Horizon 37.0.0. | Upgrade to Horizon 37.0.0 or later. |
 | `dsType '<x>' is not a datasource type on this server` | A typo, or a resource type not configured in `datacollection-config.xml`. | Fix `dsType`; list valid types with `GET /api/v2/thresholding/metadata`. |
 | `dsName '<x>' is longer than 19 characters` | RRDtool cannot store longer datasource names. | Use the collected datasource's real name. |
 | `contributed by an extension and cannot be managed` | The group comes from an OSGi extension. | Remove the document. |

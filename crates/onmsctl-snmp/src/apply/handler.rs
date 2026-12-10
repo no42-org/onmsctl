@@ -690,7 +690,7 @@ mod tests {
             m.contains("trapd FAILED"),
             "trapd half reported failed: {m}"
         );
-        assert!(m.contains("NMS-19128"), "version hint present: {m}");
+        assert!(m.contains("Horizon 37.0.0"), "version hint present: {m}");
     }
 
     /// Regression guard: drive a SnmpConfig-with-trapd document THROUGH the

@@ -9,7 +9,7 @@ import example from '!!raw-loader!../../examples/snmp-config.yaml';
 Declare Horizon's whole SNMP configuration in one document: `defaults`, `profiles` and `definitions` from `snmp-config.xml`, plus the optional trap daemon.
 Targets `/api/v2/snmp-config`, and `/api/v2/trapd/config` when `spec.trapd` is present.
 The snmp-config half works on any supported Horizon.
-The `spec.trapd` block needs Horizon 37.0.0 or later for the Trapd REST API (NMS-19128).
+The `spec.trapd` block needs Horizon 37.0.0 or later for the Trapd REST API.
 
 ## YAML
 
@@ -252,7 +252,7 @@ There is no delete verb.
 | `duplicate securityName` | Two trap users share a name. | Keep one entry per user. |
 | `secret fromEnv: environment variable "<NAME>" is not set` | The variable is missing on the real apply. | Export the variable, then re-run. |
 | `resolved SNMP secret is empty; refusing to send an empty credential` | The file, variable or keyring entry is empty. | Store the secret, then re-run. |
-| `does not expose the Trapd config REST API` | The server predates NMS-19128. The snmp-config half still applied. | Remove `spec.trapd`, or upgrade the server. |
+| `does not expose the Trapd config REST API` | The server predates Horizon 37.0.0. The snmp-config half still applied. | Remove `spec.trapd`, or upgrade the server. |
 | `snmp-config upload rejected by the server` | The server accepted the upload request but rejected its content. | Read the reported detail, fix the document, and re-apply. |
 
 ## Example

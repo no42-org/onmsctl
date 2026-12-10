@@ -5,7 +5,7 @@
 
 //! Wire-format DTOs for `/api/v2/thresholding` and `/api/v2/threshd`,
 //! transcribed from the published OpenAPI document of a Horizon build with
-//! NMS-19837.
+//! the threshold REST API.
 //!
 //! Server-managed fields (`version`, `readOnly`) are read but never sent:
 //! they are `skip_serializing`. Nullable strings are `Option<String>` and are
@@ -204,7 +204,7 @@ pub const THRESHOLDING_GROUP_PARAM: &str = "thresholding-group";
 mod tests {
     use super::*;
 
-    /// A group and a package as returned by the NMS-19837 build (stock
+    /// A group and a package as returned by a Horizon build with the threshold API (stock
     /// `mib2`, trimmed to one threshold and one expression).
     const GROUP: &str = r#"{"name":"mib2","rrdRepository":"/opt/opennms/share/rrd/snmp/",
       "thresholds":[{"relaxed":false,"description":"errors","type":"high","dsType":"node",

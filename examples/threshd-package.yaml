@@ -3,7 +3,7 @@
 #
 # thresholdingGroup names a ThresholdGroup on the server or in the same
 # apply. Outage calendars are managed by kind: Maintenance and are kept as
-# they are on every apply. Requires Horizon 37.0.0 (NMS-19837).
+# they are on every apply. Requires Horizon 37.0.0.
 #
 #     onmsctl apply -f examples/ --dry-run --diff
 #

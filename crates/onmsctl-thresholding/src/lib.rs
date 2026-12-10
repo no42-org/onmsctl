@@ -6,7 +6,7 @@
 //! Thresholding capability for `onmsctl`.
 //!
 //! Models Horizon's threshold groups (`/api/v2/thresholding`) and threshd
-//! packages (`/api/v2/threshd`), added by NMS-19837, as the declarative kinds
+//! packages (`/api/v2/threshd`), added in Horizon 37.0.0, as the declarative kinds
 //! `ThresholdGroup` and `ThreshdPackage`. See the `add-threshold-kinds`
 //! OpenSpec change for the design.
 //!

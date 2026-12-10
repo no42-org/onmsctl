@@ -4,7 +4,7 @@
 # a string, e.g. a metadata reference like ${requisition:cpu-high|90}.
 # dsType must be a datasource type the server knows: node, if, or a generic
 # resource type (see GET /api/v2/thresholding/metadata).
-# Requires Horizon 37.0.0 (NMS-19837).
+# Requires Horizon 37.0.0.
 #
 #     onmsctl apply -f examples/threshold-group.yaml --dry-run --diff
 #

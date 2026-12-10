@@ -6,7 +6,7 @@
 //! Live-Horizon integration tests for `kind: ThresholdGroup` and
 //! `kind: ThreshdPackage`.
 //!
-//! Needs a Horizon build with the NMS-19837 threshold API. The tests skip
+//! Needs Horizon 37.0.0 or later for the threshold API. The tests skip
 //! themselves when `/api/v2/thresholding/metadata` is absent, so
 //! `make integration` still passes against older servers. `#[ignore]`d like
 //! the rest of the IT suite; run via `make integration`.
@@ -93,14 +93,14 @@ async fn ready() -> Option<Harness> {
         Err(e) => panic!("integration harness setup failed: {e:#}"),
     };
     if !h.thresholds_supported().await {
-        eprintln!("SKIP: server has no threshold API (NMS-19837)");
+        eprintln!("SKIP: server has no threshold API (needs Horizon 37.0.0 or later)");
         return None;
     }
     h.cleanup_thresholds().await.expect("pre-cleanup");
     Some(h)
 }
 
-#[ignore = "live Horizon with NMS-19837 required (run via `make integration`)"]
+#[ignore = "live Horizon 37.0.0 or later required (run via `make integration`)"]
 #[tokio::test]
 async fn group_and_package_create_then_reapply_is_a_no_op() {
     let Some(h) = ready().await else { return };
@@ -152,7 +152,7 @@ async fn group_and_package_create_then_reapply_is_a_no_op() {
     h.cleanup_thresholds().await.expect("post-cleanup");
 }
 
-#[ignore = "live Horizon with NMS-19837 required (run via `make integration`)"]
+#[ignore = "live Horizon 37.0.0 or later required (run via `make integration`)"]
 #[tokio::test]
 async fn package_update_keeps_an_attached_outage() {
     let Some(h) = ready().await else { return };
@@ -212,7 +212,7 @@ async fn package_update_keeps_an_attached_outage() {
     );
 }
 
-#[ignore = "live Horizon with NMS-19837 required (run via `make integration`)"]
+#[ignore = "live Horizon 37.0.0 or later required (run via `make integration`)"]
 #[tokio::test]
 async fn export_of_every_object_applies_back_unchanged() {
     let Some(h) = ready().await else { return };
