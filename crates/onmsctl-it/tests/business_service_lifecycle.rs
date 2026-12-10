@@ -9,6 +9,7 @@
 //! against a 33.x and a develop instance.
 
 use onmsctl_businessservice::api::BusinessServiceApi;
+use onmsctl_businessservice::convert::map_dto;
 use onmsctl_businessservice::server::{
     BusinessServiceRequest, FunctionDto, ReductionKeyEdgeRequest,
 };
@@ -36,7 +37,9 @@ async fn business_service_create_reload_get_delete() {
             reduction_key: format!("uei.opennms.org/onmsctl-it/{name}"),
             weight: 1,
             friendly_name: None,
-            map_function: None,
+            // The server answers an edge without a map function with a 500.
+            // Send the default that `apply` sends.
+            map_function: Some(map_dto(&None)),
         }],
         ..Default::default()
     };

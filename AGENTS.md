@@ -14,7 +14,7 @@ Rust workspace, Apache-2.0, pre-1.0.
 | `make lint-actions` | Lint `.github/workflows` (actionlint + zizmor). Also a CI gate. |
 | `make schema` | Regenerate the committed `schemas/*.schema.json`. |
 | `make licenses` | Regenerate `THIRD-PARTY-LICENSES.md` after a dependency change. CI (`licenses-drift`) fails on a stale report. |
-| `make integration` | Live-Horizon tests. Needs `ONMSCTL_TEST_URL` / `_USER` / `_PASSWORD`. |
+| `make integration` | Live-Horizon tests. Start the test server first with `make integration-up` (Docker), stop it with `make integration-down`. Set `ONMSCTL_TEST_URL` / `_USER` / `_PASSWORD` to test another server. |
 | `make fuzz` | Run one cargo-fuzz harness from `fuzz/` on nightly (`FUZZ_TARGET=`, `FUZZ_SECS=`). `make fuzz-check` runs fmt, clippy and cargo-deny on them on stable and is a CI job. |
 | `make docs` | Build the documentation site into `website/build`. Fails on a broken link or anchor. |
 | `make docs-serve` | Serve the documentation site locally with live reload. |
@@ -54,8 +54,9 @@ imperative under their capability subcommand.
 - **Schemas are generated, not hand-edited.** Per-crate `schema_drift`
   tests fail CI when a committed schema falls behind its Rust types —
   change the types, then run `make schema`.
-- **Integration tests are `#[ignore]`d and run serially**; they skip
-  themselves when the env vars are unset. `make test` never runs them.
+- **Integration tests are `#[ignore]`d and run serially.** `make test`
+  never runs them. `make integration` always has a server address, so
+  they skip only when cargo runs them without the env vars.
 - **`runs-on` labels are pinned deliberately** (`ubuntu-24.04`, not
   `-latest`) and Dependabot does not manage them. Don't "modernize"
   them; see `CONTRIBUTING.md`.

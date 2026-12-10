@@ -80,7 +80,7 @@ impl TableRow for UploadFileResult {
         vec![
             self.file.clone(),
             "success".to_string(),
-            self.event_count.to_string(),
+            self.event_count.map(|n| n.to_string()).unwrap_or_default(),
             self.vendor.clone().unwrap_or_default(),
         ]
     }
