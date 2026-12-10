@@ -9,7 +9,7 @@ Some kinds need a newer build, listed below.
 | Server | Status |
 |---|---|
 | OpenNMS Horizon **35+** | Primary target (EventConf REST reproducible on 35.0.5 / 36.0.0). |
-| OpenNMS Horizon **37.0.0** | Every kind exercised against the release. `EventSourceOrder` fails, see the known quirks. |
+| OpenNMS Horizon **37.0.0** | Every kind exercised against the release. |
 
 ## Minimum server versions
 
@@ -31,5 +31,4 @@ onmsctl works around the load-bearing ones client-side.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `event-source list` prints empty despite existing sources (observed on 35.0.5 / 36.0.0, not on 37.0.0). | Server-side listing bug ([NMS-19810](https://opennms.atlassian.net/browse/NMS-19810)). | Use **`event-source names-and-ids`**. |
-| An `EventSourceOrder` apply reports `error decoding response body` on 37.0.0. | The server applied the order. onmsctl cannot read the reply ([#225](https://github.com/no42-org/onmsctl/issues/225)). | Apply again. The second apply reports `Unchanged`. |
 | An upload fails or stores the source under an unexpected name. | `POST /eventconf/upload` requires the multipart field name to be literally `upload` ([NMS-19813](https://opennms.atlassian.net/browse/NMS-19813)). It derives the source name by stripping only the final extension. | None needed. onmsctl sends the `upload` field and uploads **`{metadata.name}.xml`**, so the stored name equals `metadata.name`. |
