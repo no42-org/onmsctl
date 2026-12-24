@@ -484,14 +484,16 @@ impl Harness {
         Ok(n)
     }
 
-    /// True when the server has the threshold API (Horizon 37.0.0 or later). Threshold tests
-    /// skip themselves otherwise, so `make integration` still passes against
-    /// older servers.
+    /// True when the server has the threshold API (Horizon 37.0.0 or later).
+    /// False only when the server reports the API as absent. Any other error
+    /// panics, so a broken server is not reported as a skip.
     pub async fn thresholds_supported(&self) -> bool {
-        onmsctl_thresholding::api::ThresholdingApi::new(&self.client)
-            .metadata()
-            .await
-            .is_ok()
+        use onmsctl_thresholding::api::{THRESHOLDING_UNSUPPORTED, ThresholdingApi};
+        match ThresholdingApi::new(&self.client).metadata().await {
+            Ok(_) => true,
+            Err(onmsctl_core::Error::Config(m)) if m == THRESHOLDING_UNSUPPORTED => false,
+            Err(e) => panic!("threshold probe failed: {e}"),
+        }
     }
 
     /// Delete every threshd package and threshold group whose name starts
