@@ -12,10 +12,13 @@ publish = false
 [dependencies]
 onmsctl-core = { workspace = true }
 onmsctl-businessservice = { workspace = true }
+onmsctl-datacollection = { workspace = true }
 onmsctl-eventconf = { workspace = true }
 onmsctl-graph = { workspace = true }
 onmsctl-iam = { workspace = true }
+onmsctl-maintenance = { workspace = true }
 onmsctl-provisioning = { workspace = true }
+onmsctl-snmp = { workspace = true }
 onmsctl-thresholding = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 anyhow = { workspace = true }
