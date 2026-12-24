@@ -137,7 +137,7 @@ pub fn render(name: &str, spec: &GraphSpec) -> String {
         used.extend(es.iter().flatten().map(|(k, _)| *k));
     }
 
-    let mut w = Writer::new_with_indent(Vec::new(), b' ', 2);
+    let mut w = Writer::new_with_indent(Vec::new(), ' ', 2);
     // Writing into a Vec cannot fail; the io::Result plumbing is quick-xml's.
     let res: std::io::Result<()> = (|| {
         w.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
