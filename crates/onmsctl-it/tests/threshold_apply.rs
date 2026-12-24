@@ -11,11 +11,8 @@
 //! `make integration` still passes against older servers. `#[ignore]`d like
 //! the rest of the IT suite; run via `make integration`.
 
-use onmsctl_core::kind::parse_documents;
 use onmsctl_core::kind::precedence::{RANK_THRESHD_PACKAGE, RANK_THRESHOLD_GROUP};
-use onmsctl_core::{
-    ApplyOutcome, ApplyParams, OnmsClient, OutcomeStatus, Registry, apply_documents,
-};
+use onmsctl_core::{ApplyOutcome, ApplyParams, OnmsClient, OutcomeStatus, Registry};
 
 use onmsctl_thresholding::api::{ThreshdApi, ThresholdingApi};
 use onmsctl_thresholding::apply::{ThreshdPackageHandler, ThresholdGroupHandler};
@@ -44,21 +41,6 @@ fn package_doc(name: &str, group: &str, filter: &str) -> String {
          spec:\n  filter: \"{filter}\"\n  includeRanges:\n    - begin: 192.0.2.1\n      end: 192.0.2.254\n  \
          services:\n    - name: SNMP\n      interval: 5m\n      status: \"on\"\n      thresholdingGroup: {group}\n"
     )
-}
-
-async fn apply(h: &Harness, yaml: &str, dry_run: bool) -> Vec<ApplyOutcome> {
-    let params = ApplyParams {
-        dry_run,
-        ..Default::default()
-    };
-    apply_documents(
-        &registry(),
-        parse_documents("it.yaml", yaml).unwrap(),
-        &params,
-        &h.context(false),
-    )
-    .await
-    .expect("apply must pass the plan gate")
 }
 
 fn statuses(out: &[ApplyOutcome]) -> Vec<OutcomeStatus> {
@@ -111,7 +93,7 @@ async fn group_and_package_create_then_reapply_is_a_no_op() {
         group_doc(&g, 90)
     );
 
-    let out = apply(&h, &yaml, false).await;
+    let out = h.apply(&registry(), &yaml).await;
     assert_eq!(
         statuses(&out),
         [OutcomeStatus::Created, OutcomeStatus::Created],
@@ -133,7 +115,7 @@ async fn group_and_package_create_then_reapply_is_a_no_op() {
     );
 
     let before = last_reload_event(h.client()).await;
-    let out = apply(&h, &yaml, false).await;
+    let out = h.apply(&registry(), &yaml).await;
     assert_eq!(
         statuses(&out),
         [OutcomeStatus::Unchanged, OutcomeStatus::Unchanged],
@@ -146,7 +128,7 @@ async fn group_and_package_create_then_reapply_is_a_no_op() {
         "a no-op apply must not reload threshd"
     );
 
-    let out = apply(&h, &group_doc(&g, 95), false).await;
+    let out = h.apply(&registry(), &group_doc(&g, 95)).await;
     assert_eq!(statuses(&out), [OutcomeStatus::Updated], "{out:?}");
 
     h.cleanup_thresholds().await.expect("post-cleanup");
@@ -166,7 +148,7 @@ async fn package_update_keeps_an_attached_outage() {
         group_doc(&g, 90),
         package_doc(&p, &g, "IPADDR != '0.0.0.0'")
     );
-    apply(&h, &base, false).await;
+    h.apply(&registry(), &base).await;
 
     let c = h.client();
     let body = serde_json::json!({"name": outage, "type": "weekly", "node": [], "interface": [],
@@ -183,7 +165,7 @@ async fn package_update_keeps_an_attached_outage() {
         group_doc(&g, 90),
         package_doc(&p, &g, "IPADDR != '0.0.0.1'")
     );
-    let out = apply(&h, &changed, false).await;
+    let out = h.apply(&registry(), &changed).await;
     let calendars = ThreshdApi::new(c)
         .get_package(&p)
         .await
@@ -237,7 +219,16 @@ async fn export_of_every_object_applies_back_unchanged() {
     }
     assert!(!docs.is_empty(), "a stock install has groups and packages");
 
-    let out = apply(&h, &docs.join("---\n"), true).await;
+    let out = h
+        .apply_with(
+            &registry(),
+            &docs.join("---\n"),
+            &ApplyParams {
+                dry_run: true,
+                ..Default::default()
+            },
+        )
+        .await;
     let changed: Vec<_> = out
         .iter()
         .filter(|o| o.status != OutcomeStatus::Unchanged)
