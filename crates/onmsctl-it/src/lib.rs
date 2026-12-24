@@ -29,7 +29,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{Context as _, Result, anyhow};
 use onmsctl_businessservice::api::BusinessServiceApi;
-use onmsctl_core::{AuthCreds, Context, OnmsClient, OutputFormat, Url};
+use onmsctl_core::{
+    ApplyOutcome, ApplyParams, AuthCreds, Context, OnmsClient, OutputFormat, Registry, Url,
+    apply_documents, parse_documents,
+};
 use onmsctl_eventconf::EventConfApi;
 use onmsctl_graph::api::{GraphApi, GraphmlApi, is_not_found};
 use onmsctl_iam::api::IamApi;
@@ -119,6 +122,27 @@ impl Harness {
             read_only: false,
             iam: Default::default(),
         }
+    }
+
+    /// Apply a YAML stream the way `onmsctl apply -f` does and return one
+    /// outcome per document, in apply order. Panics when the YAML does not
+    /// parse or the plan gate refuses, because both are test bugs.
+    pub async fn apply(&self, registry: &Registry, yaml: &str) -> Vec<ApplyOutcome> {
+        self.apply_with(registry, yaml, &ApplyParams::default())
+            .await
+    }
+
+    /// [`apply`](Self::apply) with explicit params, for dry runs.
+    pub async fn apply_with(
+        &self,
+        registry: &Registry,
+        yaml: &str,
+        params: &ApplyParams,
+    ) -> Vec<ApplyOutcome> {
+        let docs = parse_documents("it.yaml", yaml).expect("test YAML must parse");
+        apply_documents(registry, docs, params, &self.context(false))
+            .await
+            .expect("apply must pass the plan gate")
     }
 
     /// Build a resource name unique to this test process. The

@@ -9,16 +9,15 @@
 
 use std::time::Duration;
 
-use onmsctl_core::kind::parse_documents;
 use onmsctl_core::kind::precedence::RANK_GRAPH;
-use onmsctl_core::{ApplyOutcome, ApplyParams, OutcomeStatus, Registry, apply_documents};
+use onmsctl_core::{OutcomeStatus, Registry};
 
 use onmsctl_graph::api::{GraphApi, GraphmlApi, is_not_found};
 use onmsctl_graph::apply::GraphHandler;
 use onmsctl_graph::graphml;
 use onmsctl_graph::model::GraphLocal;
 
-use onmsctl_it::{Harness, harness_or_skip};
+use onmsctl_it::harness_or_skip;
 
 fn registry() -> Registry {
     let mut reg = Registry::new();
@@ -33,17 +32,6 @@ fn graph_doc(name: &str, label: &str) -> String {
          focus: {{strategy: ALL}}\n      vertices:\n        - {{id: a, label: {label}}}\n        \
          - {{id: b, label: Beta}}\n      edges:\n        - {{source: a, target: b, tooltip: link}}\n"
     )
-}
-
-async fn apply(h: &Harness, yaml: &str) -> Vec<ApplyOutcome> {
-    apply_documents(
-        &registry(),
-        parse_documents("it.yaml", yaml).unwrap(),
-        &ApplyParams::default(),
-        &h.context(false),
-    )
-    .await
-    .expect("apply must pass the plan gate")
 }
 
 /// The label the v2 API serves for vertex `id` of `namespace`.
@@ -68,17 +56,17 @@ async fn graph_create_update_export_view_delete() {
     let ns = format!("{name}:top");
 
     // -- create, then nothing to do --
-    let out = apply(&h, &graph_doc(&name, "Alpha")).await;
+    let out = h.apply(&registry(), &graph_doc(&name, "Alpha")).await;
     assert_eq!(out[0].status, OutcomeStatus::Created, "{out:?}");
     assert!(
         v2.container(&name).await.unwrap().is_some(),
         "container loaded"
     );
-    let out = apply(&h, &graph_doc(&name, "Alpha")).await;
+    let out = h.apply(&registry(), &graph_doc(&name, "Alpha")).await;
     assert_eq!(out[0].status, OutcomeStatus::Unchanged, "{out:?}");
 
     // -- update: stored and served (G17) --
-    let out = apply(&h, &graph_doc(&name, "Alpha Two")).await;
+    let out = h.apply(&registry(), &graph_doc(&name, "Alpha Two")).await;
     assert_eq!(out[0].status, OutcomeStatus::Updated, "{out:?}");
     let stored = graphml::parse(&uploads.get_xml(&name).await.unwrap().unwrap()).unwrap();
     assert_eq!(
@@ -97,7 +85,7 @@ async fn graph_create_update_export_view_delete() {
 
     // -- export round trip --
     let exported = GraphLocal::new(&name, &stored.spec).to_yaml();
-    let out = apply(&h, &exported).await;
+    let out = h.apply(&registry(), &exported).await;
     assert_eq!(out[0].status, OutcomeStatus::Unchanged, "{out:?}");
 
     // -- view with a bare-id focus (G15) --
