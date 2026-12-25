@@ -107,13 +107,28 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: 'v2.4.3'
+          # cosign 3 writes the signature as a Sigstore bundle, the only
+          # format `cosign verify` reads by default from 3.0 on. The blob
+          # signing jobs stay on 2.4.x for their split .sig / .pem files.
+          cosign-release: 'v3.1.7'
 
       - name: Sign image by digest (sigstore keyless OIDC)
         env:
           COSIGN_YES: 'true'
           DIGEST: ${{ steps.build.outputs.digest }}
         run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+      - name: Verify the image signature
+        # The check the install page documents, with the exact identity of
+        # this run. A signature a current cosign cannot read fails here,
+        # not on a user's machine.
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign verify \
+            --certificate-identity "https://github.com/${GITHUB_WORKFLOW_REF}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "${IMAGE}@${DIGEST}"
 
       - name: Attest build provenance (image digest)
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
