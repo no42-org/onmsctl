@@ -166,6 +166,9 @@ cosign verify \
   ghcr.io/no42-org/onmsctl:latest
 ```
 
+The command needs cosign 3 or newer.
+Images up to `0.7.0` are signed in the older format: add **`--new-bundle-format=false`** to verify one of those, or use cosign 2.
+
 The image also carries a GitHub-issued SLSA attestation, verifiable by digest:
 
 ```sh
