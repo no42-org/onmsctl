@@ -8,14 +8,14 @@ Thanks for considering a contribution. A few load-bearing rules below.
 Horizon REST API. To preserve license clarity, contributors **MUST** follow
 clean-room separation:
 
-- Implementation work proceeds from the published OpenAPI document, the
-  project's own design artifacts, and black-box observation of a running
-  Horizon instance.
-- Contributors **MUST NOT** consult, paraphrase, or transcribe Horizon's
-  server source code while writing `onmsctl` Rust code.
-- Where additional Horizon behaviour needs to be characterized, it is
-  characterised via black-box interaction with a running instance and added
-  to the project's design notes — never by reading server source.
+- All work proceeds from the published OpenAPI document, the project's own design artifacts, and black-box observation of a running Horizon instance.
+- Contributors **MUST NOT** consult, paraphrase, or transcribe Horizon's server source code at any stage of work on `onmsctl`.
+  That covers research, design, implementation, tests, review and debugging.
+  It covers the upstream repository, its forks and mirrors, and local checkouts.
+- Research and design notes name the source of each fact about Horizon: the OpenAPI document, or an observation of a running instance with the Horizon version.
+  A note that cites server source does not belong in this project.
+- Where additional Horizon behaviour needs to be characterized, it is characterised via black-box interaction with a running instance and added to the project's design notes.
+  It is never characterised by reading server source.
 
 ## Third-party crates
 
@@ -193,8 +193,16 @@ Signed-off-by: Jane Developer <jane@example.org>
 `Signed-off-by:` — AI agents **MUST NOT** add one, because only a human
 can certify the DCO. Signing off on AI-assisted work means you have
 reviewed it, you understand it, and you are asserting it is
-license-clean. In particular, the clean-room rule above binds AI-assisted
-code exactly as it binds hand-written code: an agent must not be pointed
-at OpenNMS server source.
+license-clean.
+
+The clean-room rule above binds AI-assisted work exactly as it binds hand-written work.
+An agent must not be pointed at OpenNMS server source, and it must not go there on its own.
+Research and planning tools often offer to verify their findings against source code.
+Turn that off for Horizon, or restrict the tool to the OpenAPI document and a running instance.
+
+For Claude Code the repository ships a guard: `.claude/settings.json` runs `scripts/clean-room-guard.py` before each fetch, file read, search and shell command.
+It refuses calls that reach the `opennms` repository on GitHub, a fork of it, or a local checkout of either.
+The guard catches accidents.
+The rule stays the authority, also for tools the guard does not cover.
 
 Repository-wide guidance for coding agents lives in [`AGENTS.md`](AGENTS.md).

@@ -43,9 +43,15 @@ imperative under their capability subcommand.
 ## Gotchas
 
 - **Clean-room rule, non-negotiable.** Never consult, paraphrase, or
-  transcribe OpenNMS server source while writing `onmsctl` code. Work
+  transcribe OpenNMS server source. This holds at every stage: research,
+  design, planning, code, tests, review and debugging. Do not fetch the
+  `opennms` repository or a fork, and do not read a local checkout. Work
   from the published OpenAPI document, project design notes, and
-  black-box observation of a running instance. See `CONTRIBUTING.md`.
+  black-box observation of a running instance. If a research or planning
+  skill asks to verify against source, decline and name the OpenAPI path
+  or the live observation instead. `scripts/clean-room-guard.py` blocks
+  the common ways in; a block is not something to work around. See
+  `CONTRIBUTING.md`.
 - **Every new source file needs the SPDX header** (`CONTRIBUTING.md`).
   Not on Markdown/JSON/TOML/YAML, not on generated files.
 - **Every new command must classify itself** as `CmdKind::Read` or

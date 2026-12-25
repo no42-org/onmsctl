@@ -21,7 +21,9 @@ _bmad-output/
 _bmad/
 openspec/
 .agents/
-.claude/
+.claude/*
+# The shared hooks are part of the project (clean-room guard).
+!.claude/settings.json
 docs/superpowers/
 
 # OS
